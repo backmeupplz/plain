@@ -129,7 +129,7 @@ footer { border-top: 1px solid var(--line); padding: 34px 0 52px; color: var(--m
 
   <main>
   <h1>ABI and calldata decoder and encoder</h1>
-  <p class="lead">Paste calldata and the function&#8217;s ABI or signature to read the arguments, or give the arguments and get the calldata. It works in your browser, so what you paste never leaves this page.</p>
+  <p class="lead">Paste Ethereum calldata alongside an ABI or function signature to decode the arguments, or pass in arguments to build raw calldata. Everything runs locally in your browser, so nothing you paste leaves the page.</p>
 
   <div class="tool">
     <div class="modes" role="group" aria-label="Direction">
@@ -166,13 +166,13 @@ footer { border-top: 1px solid var(--line); padding: 34px 0 52px; color: var(--m
 
   <section>
     <h2>What goes in the ABI box</h2>
-    <p>Any of these works, and you can mix several functions in one box:</p>
+    <p>You can paste any of these formats, or mix multiple functions together:</p>
     <ul>
-      <li>A JSON ABI as <code>solc</code>, Foundry or plain writes it: a whole array, or a single function object, with nested <code>components</code> for tuples.</li>
-      <li>Human-readable lines such as <code>function transfer(address to, uint256 amount) returns (bool)</code>, one per line. The <code>function</code> keyword, names and <code>returns</code> are optional, so a bare <code>transfer(address,uint256)</code> is enough.</li>
-      <li>Tuples written inline, as in <code>swap((address token, uint256 amount)[] legs, string memo)</code>.</li>
+      <li>A JSON ABI straight from <code>solc</code>, Foundry or plain: either the full array or a single function object, including nested <code>components</code> for tuples.</li>
+      <li>Human-readable signatures like <code>function transfer(address to, uint256 amount) returns (bool)</code>, one per line. Drop <code>function</code>, parameter names or <code>returns</code> if you want; bare <code>transfer(address,uint256)</code> works too.</li>
+      <li>Inline tuples, like <code>swap((address token, uint256 amount)[] legs, string memo)</code>.</li>
     </ul>
-    <p>When you decode, the first four bytes of the calldata choose the function, and the tool says so if none of the functions you pasted has that selector. The selector is the first four bytes of the Keccak-256 hash of the canonical signature, such as <code>transfer(address,uint256)</code>. A signature written with <code>uint</code> instead of <code>uint256</code>, or with a wrong type, hashes to a different selector, which is the usual reason a decode fails.</p>
+    <p>During decoding, the first four bytes of calldata pick the matching function; if none of your pasted functions match that selector, you get an error. Selectors are the first four bytes of the Keccak-256 hash of the canonical signature, like <code>transfer(address,uint256)</code>. Writing <code>uint</code> instead of <code>uint256</code> or mistyping a parameter changes the hash and breaks the match, which causes most decode failures.</p>
   </section>
 
   <section>
@@ -182,33 +182,28 @@ footer { border-top: 1px solid var(--line); padding: 34px 0 52px; color: var(--m
       <li><code>address</code>, shown with its EIP-55 checksum</li>
       <li><code>bool</code></li>
       <li><code>bytes1</code> to <code>bytes32</code>, <code>bytes</code>, <code>string</code></li>
-      <li>Arrays: <code>T[]</code> and <code>T[3]</code>, nested as deep as you like</li>
+      <li>Arrays: <code>T[]</code> and <code>T[3]</code>, nested as deep as you need</li>
       <li>Tuples and arrays of tuples</li>
     </ul>
-    <p>Integers are read and written as exact big integers, so a <code>uint256</code> near 2<sup>256</sup> comes out digit for digit. When you encode, give integers as strings or JSON numbers (decimal or <code>0x</code> hex), bytes as hex, and tuples as lists in the order of their fields.</p>
+    <p>All integers are parsed and printed as exact big integers, so a <code>uint256</code> near 2<sup>256</sup> stays accurate to the last digit. For encoding, pass integers as decimal or <code>0x</code> hex strings or JSON numbers, bytes as hex, and tuples as arrays in field order.</p>
   </section>
 
   <section>
     <h2>How the encoding works</h2>
-    <p>The tool follows the <a href="https://docs.soliditylang.org/en/latest/abi-spec.html">Solidity contract ABI specification</a>. Every argument gets a 32-byte slot in a head. A static value, such as a number, an address or a <code>bytes32</code>, sits in its slot. A dynamic value, such as a <code>string</code>, <code>bytes</code> or <code>uint256[]</code>, puts an offset in its slot, and the value itself, with its length in front, goes in the tail after the head. Tuples and fixed-size arrays are inline when everything inside them is static, and dynamic otherwise.</p>
-    <p>As a check, the <code>f(uint256,uint32[],bytes10,bytes)</code> example from the specification, with <code>291</code>, <code>[1110, 1929]</code>, <code>"1234567890"</code> and <code>"Hello, world!"</code>, gives the selector <code>0x8be65246</code> followed by nine 32-byte words, with the offsets <code>0x80</code> and <code>0xe0</code> in the head, and the and the &#8220;Example&#8221; button above loads it#8220;Arrays and bytesand the &#8220;Example&#8221; button above loads it#8221; button above loads it. The Keccak-256 here is the original Keccak that Ethereum uses (padding byte <code>0x01</code>), not NIST&#8217;s SHA3-256, and it returns <code>c5d24601&#8230;a470</code> for empty input and <code>0xa9059cbb</code> as the selector of <code>transfer(address,uint256)</code>.</p>
+    <p>This tool implements the <a href="https://docs.soliditylang.org/en/latest/abi-spec.html">Solidity contract ABI specification</a>. Each argument gets a 32-byte head slot. Static types like numbers, addresses or <code>bytes32</code> live right inside that slot. Dynamic types like <code>string</code>, <code>bytes</code> or <code>uint256[]</code> store a byte offset in the head, then place their length and payload in the tail. Tuples and fixed-size arrays stay inline when every field inside them is static, and move to the tail otherwise.</p>
+    <p>Take the <code>f(uint256,uint32[],bytes10,bytes)</code> example from the spec with <code>291</code>, <code>[1110, 1929]</code>, <code>"1234567890"</code> and <code>"Hello, world!"</code>: it produces selector <code>0x8be65246</code> plus nine 32-byte words, with offsets <code>0x80</code> and <code>0xe0</code> in the head. Click the &#8220;Arrays and bytes&#8221; button above to load it. Hashing uses original Ethereum Keccak-256 (padding byte <code>0x01</code>), not NIST&#8217;s SHA3-256, giving <code>c5d24601&#8230;a470</code> on empty input and <code>0xa9059cbb</code> for <code>transfer(address,uint256)</code>.</p>
   </section>
 
   <section>
     <h2>Where it stops</h2>
-    <ul>
-      <li>It decodes and encodes the arguments of one function call. It doesn&#8217;t decode event logs, return data from a call it can&#8217;t see, or a transaction&#8217;s outer envelope.</li>
-      <li>It doesn&#8217;t look selectors up in a signature database. If you only have calldata, the first four bytes tell you what to search for, and you then paste the signature you find.</li>
-      <li>Packed encoding (<code>abi.encodePacked</code>), fixed-point types and function-pointer types aren&#8217;t supported.</li>
-      <li>Strict decoding: values that don&#8217;t fit their type (a <code>uint8</code> slot holding 300, an address with non-zero high bytes) and offsets that point past the data are reported as errors instead of being guessed at.</li>
-    </ul>
-    <p>It handles everything in your browser. The tool makes no network request with what you paste, and nothing is stored.</p>
+    <p>This decodes and encodes arguments for one function call at a time. It doesn&#8217;t parse event logs, blind return data or raw transaction envelopes, and it won&#8217;t query an external signature database. If you only have raw calldata, grab the first four bytes, look up the signature and paste it here.</p>
+    <p>Packed encoding (<code>abi.encodePacked</code>), fixed-point numbers and function pointers aren&#8217;t supported. Decoding is strict: out-of-range values (like 300 in a <code>uint8</code> slot or an address with dirty high bytes) and out-of-bounds offsets throw an error instead of guessing. Everything executes locally in your browser with zero network requests and no storage.</p>
   </section>
 
   <section>
     <div class="cta">
       <h2>Working on Solidity?</h2>
-      <p><a href="/">plain</a> is one small, MIT-licensed binary that compiles, tests, deploys, verifies and upgrades Solidity contracts, and runs Foundry projects as they are. Its builds write each contract&#8217;s <code>abi</code> and <code>methodIdentifiers</code>, and a failing test prints the decoded revert reason, custom errors included.</p>
+      <p><a href="/">plain</a> is a single small MIT-licensed binary that compiles, tests, deploys, verifies and upgrades Solidity contracts, and runs existing Foundry projects out of the box. Every build writes each contract&#8217;s <code>abi</code> and <code>methodIdentifiers</code>, and failing tests print decoded revert reasons including custom errors.</p>
       <p><a class="btn" href="/?utm_source=tool&amp;utm_campaign=abi">See what plain does</a></p>
     </div>
   </section>
