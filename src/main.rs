@@ -2,6 +2,7 @@ mod account;
 mod decode;
 mod deploy;
 mod evm;
+mod feedback;
 mod fmt;
 mod json;
 mod menu;
@@ -92,6 +93,8 @@ usage:
   plain node [--port 8545] [--fork net]      local dev chain (anvil/hardhat compatible JSON-RPC); anvil's
              [--host ip] [--init genesis.json] --init loads a geth-style genesis' alloc and chainId
              [--chain-id N] [--gas-limit N] [--base-fee N] [--silent]
+  plain feedback                             email plain's developer: opens your mail app with the version and
+                                             system filled in
   plain <name> [args]                        run plugin `plain-<name>` from PATH
 
 networks: any chain on chainlist.org by name or id (base, base-sepolia, arbitrum, linea, 8453, ...),
@@ -527,6 +530,12 @@ fn main() {
                 [dir] => init(Some(dir.as_str())),
                 _ => die("usage: plain init [dir]"),
             }
+        }
+        "feedback" => {
+            if !args.is_empty() {
+                die("usage: plain feedback");
+            }
+            feedback::run()
         }
         "help" | "-h" | "--help" => print!("{USAGE}"),
         "version" | "-V" | "--version" => println!("plain {}", env!("CARGO_PKG_VERSION")),

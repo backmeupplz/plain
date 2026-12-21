@@ -83,20 +83,24 @@ The sections below go through each step. If you'd rather not remember any of it,
 
 ```
 $ plain
-plain. 0.5.0 · ~/code/my-project
+plain. 0.6.0 · ~/code/my-project
 Contracts live in src/ and tests in test/; each step shows the command it runs.
 ? What next?
-❯ Build     compile the contracts
-  Test      run the tests, once or on every save
-  Deploy    put a contract on a chain, local or live
-  Verify    publish the source code on block explorers
-  Upgrade   point a proxy at a new implementation
-  Settings  deployer accounts, Etherscan key, RPCs
+❯ Build           compile the contracts
+  Test            run the tests, once or on every save
+  Format          lay out the code as forge fmt does
+  Deploy          put a contract on a chain, local or live
+  Verify          publish the source code on block explorers
+  Upgrade         point a proxy at a new implementation
+  Settings        deployer accounts, Etherscan key, RPCs
+  Send feedback…  email plain's developer
   Quit
   ↑↓ move · enter pick · esc back
 ```
 
 Each choice asks only what it needs, with the arrow keys or a line of text, and prints the command it runs before running it, so you learn the commands as you go and can put them in scripts later. Deploy asks for the contract, the network and the account, offers to put an upgradeable contract behind a proxy, asks for constructor or `initialize()` arguments one by one, and simulates before it asks you to confirm. Keys and passwords are typed without echo. The menu remembers your last network and account, and in a folder with no project it offers to create one. Escape goes back, and ctrl-c stops whatever is running and returns to the menu.
+
+*Send feedback…* in the menu, or `plain feedback`, opens your mail app with an email to plain's developer, with the plain version, your system, your computer's model and CPU, and your language below a line; nothing about your project goes in. When no mail app opens, it prints the address and those details to paste into an email.
 
 ## 1. Write contracts
 

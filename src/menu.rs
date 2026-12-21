@@ -58,6 +58,7 @@ pub fn run() {
             ("Verify", "publish the source code on block explorers"),
             ("Upgrade", "point a proxy at a new implementation"),
             ("Settings", "deployer accounts, Etherscan key, RPCs"),
+            ("Send feedback…", "email plain's developer"),
             ("Quit", ""),
         ]);
         let pick = ui::select("What next?", &list, at);
@@ -77,6 +78,9 @@ pub fn run() {
             Some(4) => verify(&p),
             Some(5) => upgrade(&p, &mut last),
             Some(6) => settings(&p),
+            Some(7) => {
+                plain(&strs(&["feedback"]));
+            }
             _ => return,
         }
         std::fs::create_dir_all(path.parent().unwrap()).ok();
@@ -87,7 +91,7 @@ pub fn run() {
 /// Outside a project: make one. Returns whether there's one now.
 fn start(p: &Project) -> bool {
     eprintln!("{}{} {}", bold("plain"), green("."), dim(&format!("no Solidity project in {}", p.root.display())));
-    let list = items(&[("Create a project", "a Counter contract, its test and a .gitignore (plain init)"), ("Show the commands", "plain help"), ("Quit", "")]);
+    let list = items(&[("Create a project", "a Counter contract, its test and a .gitignore (plain init)"), ("Show the commands", "plain help"), ("Send feedback…", "email plain's developer"), ("Quit", "")]);
     match ui::select("What next?", &list, 0) {
         Some(0) => {
             let empty = std::fs::read_dir(&p.root).map_or(true, |mut d| d.next().is_none());
@@ -97,6 +101,10 @@ fn start(p: &Project) -> bool {
         }
         Some(1) => {
             eprint!("{}", crate::USAGE);
+            false
+        }
+        Some(2) => {
+            plain(&strs(&["feedback"]));
             false
         }
         _ => false,

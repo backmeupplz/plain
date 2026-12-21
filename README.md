@@ -53,6 +53,7 @@ plain verify [--network <name|id|url>] [name|address...] [--export]
 plain account [new <name> | import <name>]
 plain node [--port 8545] [--fork <network|url>] [--host ip] [--init genesis.json] [--chain-id N] [--gas-limit N] [--base-fee N] [--silent]
 plain init
+plain feedback              # opens your mail app with an email to plain's developer
 plain <anything>            # runs `plain-<anything>` from PATH (plugins)
 ```
 
